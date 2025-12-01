@@ -24,17 +24,20 @@ const QuestionSchema = z.union([
   }),
 ]);
 
-// Support both formats: array of answers or object keyed by questionTemplateId
+// Support flexible answer formats: array or object, with various field names
+const AnswerValueSchema = z.object({
+  choice: z.string().nullable().optional(),
+  choices: z.array(z.string()).nullable().optional(),
+  text: z.string().nullable().optional(),
+  reasoning: z.string().nullable().optional(),
+  rationale: z.string().nullable().optional(),
+}).passthrough(); // Allow additional fields
+
 const AnswersSchema = z.union([
   z.array(z.object({
     questionTemplateId: z.string(),
-    choice: z.string().nullable(),
-    reasoning: z.string().nullable(),
-  })),
-  z.record(z.string(), z.object({
-    choice: z.string().nullable(),
-    reasoning: z.string().nullable(),
-  })),
+  }).merge(AnswerValueSchema)),
+  z.record(z.string(), AnswerValueSchema),
 ]);
 
 const SubmissionSchema = z.object({
@@ -115,19 +118,22 @@ submissionsRouter.post('/upload', async (req, res) => {
       // Insert Answers - handle both array and object formats
       const answersArray = Array.isArray(submission.answers)
         ? submission.answers
-        : Object.entries(submission.answers).map(([questionTemplateId, answer]) => ({
+        : Object.entries(submission.answers).map(([questionTemplateId, answer]: [string, any]) => ({
             questionTemplateId,
-            choice: answer.choice,
-            reasoning: answer.reasoning,
+            ...answer,
           }));
 
       for (const answer of answersArray) {
+        // Normalize answer fields - handle various formats
+        const choice = answer.choice || (answer.choices ? JSON.stringify(answer.choices) : null);
+        const reasoning = answer.reasoning || answer.rationale || answer.text || null;
+
         await prisma.answer.create({
           data: {
             submissionId: submission.id,
             questionTemplateId: answer.questionTemplateId,
-            choice: answer.choice,
-            reasoning: answer.reasoning,
+            choice,
+            reasoning,
             raw: JSON.stringify(answer),
           },
         });
