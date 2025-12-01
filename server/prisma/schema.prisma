@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Submission {
+  id             String   @id
+  queueId        String
+  labelingTaskId String
+  createdAt      DateTime
+  questions      SubmissionQuestion[]
+  answers        Answer[]
+  evaluations    Evaluation[]
+
+  @@index([queueId])
+}
+
+model QuestionTemplate {
+  id                String   @id
+  questionType      String
+  questionText      String
+  submissionQuestions SubmissionQuestion[]
+  answers           Answer[]
+  assignments       QuestionJudgeAssignment[]
+  evaluations       Evaluation[]
+
+  @@index([id])
+}
+
+model SubmissionQuestion {
+  id                String   @id @default(uuid())
+  submissionId      String
+  questionTemplateId String
+  rev               Int
+  submission        Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionTemplate  QuestionTemplate @relation(fields: [questionTemplateId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, questionTemplateId, rev])
+  @@index([submissionId])
+  @@index([questionTemplateId])
+}
+
+model Answer {
+  id                Int      @id @default(autoincrement())
+  submissionId      String
+  questionTemplateId String
+  choice            String?
+  reasoning         String?
+  raw               String   @default("{}")
+  submission        Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionTemplate  QuestionTemplate @relation(fields: [questionTemplateId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+  @@index([questionTemplateId])
+}
+
+model Judge {
+  id                String   @id @default(uuid())
+  name              String
+  systemPrompt      String
+  targetModel       String   @default("gpt-4o-mini")
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  assignments       QuestionJudgeAssignment[]
+  evaluations       Evaluation[]
+
+  @@index([active])
+}
+
+model QuestionJudgeAssignment {
+  id                String   @id @default(uuid())
+  queueId           String
+  questionTemplateId String
+  judgeId           String
+  active            Boolean  @default(true)
+  questionTemplate  QuestionTemplate @relation(fields: [questionTemplateId], references: [id], onDelete: Cascade)
+  judge             Judge @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+
+  @@unique([queueId, questionTemplateId, judgeId])
+  @@index([queueId, questionTemplateId])
+  @@index([judgeId])
+}
+
+model Evaluation {
+  id                String   @id @default(uuid())
+  submissionId      String
+  queueId           String
+  questionTemplateId String
+  judgeId           String
+  verdict           String
+  reasoning         String
+  status            String
+  rawResponse       String   @default("{}")
+  promptTokens      Int?
+  completionTokens  Int?
+  totalTokens       Int?
+  cost              Float?
+  createdAt         DateTime @default(now())
+  submission        Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionTemplate  QuestionTemplate @relation(fields: [questionTemplateId], references: [id], onDelete: Cascade)
+  judge             Judge @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, questionTemplateId, judgeId])
+  @@index([queueId])
+  @@index([judgeId])
+  @@index([questionTemplateId])
+  @@index([verdict])
+  @@index([createdAt])
+}
+

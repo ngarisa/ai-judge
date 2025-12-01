@@ -1,0 +1,62 @@
+[
+  {
+    "id": "sub_001",
+    "queueId": "queue_1",
+    "labelingTaskId": "task_1",
+    "createdAt": 1704067200000,
+    "questions": [
+      {
+        "q_template": {
+          "id": "q_template_1",
+          "questionType": "multiple_choice",
+          "questionText": "What is the primary color in this image?"
+        },
+        "rev": 1
+      },
+      {
+        "q_template": {
+          "id": "q_template_2",
+          "questionType": "free_form",
+          "questionText": "Describe the main subject of this image."
+        },
+        "rev": 1
+      }
+    ],
+    "answers": [
+      {
+        "questionTemplateId": "q_template_1",
+        "choice": "red",
+        "reasoning": "The image shows a red apple as the primary subject."
+      },
+      {
+        "questionTemplateId": "q_template_2",
+        "choice": null,
+        "reasoning": "The main subject is a red apple placed on a white background."
+      }
+    ]
+  },
+  {
+    "id": "sub_002",
+    "queueId": "queue_1",
+    "labelingTaskId": "task_1",
+    "createdAt": 1704070800000,
+    "questions": [
+      {
+        "q_template": {
+          "id": "q_template_1",
+          "questionType": "multiple_choice",
+          "questionText": "What is the primary color in this image?"
+        },
+        "rev": 1
+      }
+    ],
+    "answers": [
+      {
+        "questionTemplateId": "q_template_1",
+        "choice": "blue",
+        "reasoning": "The image shows a blue sky."
+      }
+    ]
+  }
+]
+
