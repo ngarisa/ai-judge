@@ -7,7 +7,6 @@ import { getQuestionTemplates } from '../api/questionTemplates';
 import { getCostStats } from '../api/costStats';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import MultiSelect from '../components/MultiSelect';
 import Tag from '../components/Tag';
 
 export default function ResultsPage() {
@@ -152,23 +151,46 @@ export default function ResultsPage() {
       <Card className="p-6 mb-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Filters</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          <MultiSelect
-            label="Judges"
-            options={judges.map(j => ({ id: j.id, name: j.name }))}
-            selected={judgeIds}
-            onChange={setJudgeIds}
-            placeholder="All judges"
-          />
-          <MultiSelect
-            label="Questions"
-            options={questionTemplates.map(qt => ({
-              id: qt.id,
-              name: qt.questionText,
-            }))}
-            selected={questionIds}
-            onChange={setQuestionIds}
-            placeholder="All questions"
-          />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Judges</label>
+            <select
+              multiple
+              value={judgeIds}
+              onChange={e => {
+                const selected = Array.from(e.target.selectedOptions, option => option.value);
+                setJudgeIds(selected);
+              }}
+              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              size={5}
+            >
+              {judges.map(j => (
+                <option key={j.id} value={j.id}>
+                  {j.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-gray-500">Hold Cmd/Ctrl to select multiple</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Questions</label>
+            <select
+              multiple
+              value={questionIds}
+              onChange={e => {
+                const selected = Array.from(e.target.selectedOptions, option => option.value);
+                setQuestionIds(selected);
+              }}
+              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              size={5}
+            >
+              {questionTemplates.map(qt => (
+                <option key={qt.id} value={qt.id}>
+                  {qt.questionText.length > 50 ? `${qt.questionText.substring(0, 50)}...` : qt.questionText}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-gray-500">Hold Cmd/Ctrl to select multiple</p>
+          </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Verdicts</label>
             <div className="space-y-2">
